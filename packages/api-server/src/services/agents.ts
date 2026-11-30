@@ -49,6 +49,12 @@ export class PublishConflictError extends Error {
   }
 }
 
+export class ConcurrentUpdateError extends Error {
+  constructor() {
+    super('the agent was changed at the same time; retry');
+  }
+}
+
 export interface AgentMetadata {
   name: string;
   slug: string;
@@ -378,7 +384,7 @@ export class AgentService {
       }, { isolationLevel: 'Serializable' });
     } catch (error) {
       if (isPrismaErrorCode(error, 'P2002') || isPrismaErrorCode(error, 'P2034')) {
-        throw new PublishConflictError();
+        throw new ConcurrentUpdateError();
       }
       throw error;
     }
@@ -520,7 +526,7 @@ export class AgentService {
       }, { isolationLevel: 'Serializable' });
     } catch (error) {
       if (isPrismaErrorCode(error, 'P2002') || isPrismaErrorCode(error, 'P2034')) {
-        throw new PublishConflictError();
+        throw new ConcurrentUpdateError();
       }
       throw error;
     }

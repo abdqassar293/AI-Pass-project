@@ -117,7 +117,7 @@ read agents. Every route verifies the active organization and workspace scope.
 Agent creation is blocked for archived workspaces.
 Reusable workspace templates are provided by
 `bootstrapAgentTemplates` in `packages/api-server/src/seed/agent-templates.ts`.
-Run `pnpm --filter @ai-pass/api-server run seed:agent-templates -- --organization-id <uuid> --workspace-id <uuid> --created-by <uuid>` to seed them.
+Run `pnpm --filter @ai-pass/api-server run seed:agent-templates -- --organization-id <id> --workspace-id <id> --created-by <user-id>` to seed them into a workspace. The user must be a member of the organization. The local seed (`pnpm local:seed`) already creates the Customer Support Agent in the Acme Support workspace.
 
 ## Seed Data
 

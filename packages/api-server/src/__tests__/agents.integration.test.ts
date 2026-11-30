@@ -89,15 +89,15 @@ describe.skipIf(!hasDatabase)('agent studio API', () => {
     const secret = 'sk-' + 'b'.repeat(30);
 
     const invalid = await agent.patch(draftUrl).send({ api_key: 'never-store-this' });
-    expect(invalid.status).toBe(422);
+    expect(invalid.status).toBe(400);
     expect(JSON.stringify(invalid.body)).not.toContain('never-store-this');
 
     const credential = await agent.patch(draftUrl).send({ system_prompt: `Secret: ${secret}` });
-    expect(credential.status).toBe(422);
+    expect(credential.status).toBe(400);
     expect(JSON.stringify(credential.body)).not.toContain(secret);
 
     const publish = await agent.post(`${base}/${agentId}/publish`).send({});
-    expect(publish.status).toBe(422);
+    expect(publish.status).toBe(400);
     expect(publish.body.error.fields).toEqual(['system_prompt', 'provider_id', 'model_id']);
     expect(await getPrisma().agentVersion.count({ where: { agentId, publishedAt: { not: null } } })).toBe(0);
   });

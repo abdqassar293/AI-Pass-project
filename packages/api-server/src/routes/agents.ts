@@ -19,6 +19,7 @@ import {
   AgentService,
   AgentSlugConflictError,
   AgentValidationError,
+  ConcurrentUpdateError,
   DraftIncompleteError,
   PublishConflictError,
   WorkspaceArchivedError,
@@ -35,7 +36,7 @@ function wrap(
 }
 
 function invalidRequest(res: Response, message: string, fields?: string[]): void {
-  res.status(422).json({
+  res.status(400).json({
     error: { code: 'invalid_request', message, ...(fields?.length ? { fields } : {}) },
   });
 }
@@ -144,7 +145,11 @@ function handleExpectedError(res: Response, error: unknown): boolean {
     notFound(res, 'Agent not found');
   } else if (error instanceof AgentSlugConflictError) {
     conflict(res, error.message);
-  } else if (error instanceof AgentArchivedError || error instanceof PublishConflictError) {
+  } else if (
+    error instanceof AgentArchivedError ||
+    error instanceof PublishConflictError ||
+    error instanceof ConcurrentUpdateError
+  ) {
     conflict(res, error.message);
   } else if (error instanceof WorkspaceArchivedError) {
     conflict(res, error.message);
