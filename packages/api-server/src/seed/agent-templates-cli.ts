@@ -2,11 +2,13 @@ import '../load-env.js';
 import { disconnectPrisma } from '@ai-pass/db';
 import { bootstrapAgentTemplates } from './agent-templates.js';
 
+// IDs are not UUIDs: Better Auth generates its own user ids. bootstrapAgentTemplates
+// checks that the user is a member of the organization, which also rejects bad ids.
 function argument(name: string): string {
   const index = process.argv.indexOf(name);
-  const value = index >= 0 ? process.argv[index + 1] : undefined;
-  if (!value || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)) {
-    throw new Error(`expected ${name} followed by a UUID`);
+  const value = index >= 0 ? process.argv[index + 1]?.trim() : undefined;
+  if (!value || value.startsWith('--')) {
+    throw new Error(`expected ${name} followed by an id`);
   }
   return value;
 }
